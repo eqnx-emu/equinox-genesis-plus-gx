@@ -3,8 +3,8 @@
 #include "doctest/doctest.h"
 
 TEST_CASE("parse reads the four keys") {
-    auto p = parsePrefs(R"({"size":"8:7","smooth":"sharp","filter":"scanlines","border":"cover"})");
-    CHECK(p.size == Size::Aspect87);
+    auto p = parsePrefs(R"({"size":"4:3","smooth":"sharp","filter":"scanlines","border":"cover"})");
+    CHECK(p.size == Size::Aspect43);
     CHECK(p.smooth == Smooth::Sharp);
     CHECK(p.filter == Filter::Scanlines);
     CHECK(p.border == Border::Cover);

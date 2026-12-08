@@ -8,8 +8,6 @@ TEST_CASE("size cycles forward and back with wrap") {
     VideoMenu m(VideoSettings{});
     CHECK(m.cursor() == VideoRow::Size);
     CHECK(m.change(1) == VideoAction::Changed);
-    CHECK(m.settings().size == Size::Aspect87);
-    m.change(1);
     CHECK(m.settings().size == Size::Aspect43);
     m.change(1);
     CHECK(m.settings().size == Size::Full);
@@ -194,7 +192,7 @@ TEST_CASE("smooth and border cycle") {
 TEST_CASE("confirm and back") {
     VideoMenu m(VideoSettings{});
     CHECK(m.confirm() == VideoAction::Changed);  // acts as change(+1) on Size
-    CHECK(m.settings().size == Size::Aspect87);
+    CHECK(m.settings().size == Size::Aspect43);
     for (int i = 0; i < 4; ++i) m.moveCursor(1);
     CHECK(m.cursor() == VideoRow::UseDefault);
     CHECK(m.confirm() == VideoAction::UseDefault);
