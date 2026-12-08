@@ -60,6 +60,8 @@ if (NINTENDO_SWITCH)
         ${RC}/streams/file_stream.c ${RC}/streams/file_stream_transforms.c
         ${RC}/string/stdstring.c
         ${RC}/vfs/vfs_implementation.c)
+    # As RetroArch builds them for libnx: no sys/mman.h on the Switch.
+    set_source_files_properties(${EQX_LIBRETRO_COMMON_SRC} PROPERTIES COMPILE_DEFINITIONS "SWITCH;HAVE_LIBNX")
 
     add_executable(equinox-genesis-plus-gx ${EQX_ALL_SRC} ${EQX_MINIZ_SRC} ${EQX_LZMA_SRC} ${EQX_LIBRETRO_COMMON_SRC})
     target_link_directories(equinox-genesis-plus-gx PRIVATE ${PORTLIBS_SWITCH}/lib)
