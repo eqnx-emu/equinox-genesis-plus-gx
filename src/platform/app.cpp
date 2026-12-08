@@ -622,18 +622,19 @@ public:
 };
 
 // The pause menu's room per console: wall, letters, floor, ink.
+// Same colors as the console's room in Equinox (app/src/look.cpp).
 static Room roomFor(System system) {
     switch (system) {
         case System::MasterSystem:
-            return Room{roomName(system), {0x2f, 0x6f, 0xd6, 255}, {0x40, 0x80, 0xe2, 255}, {0x22, 0x56, 0xb3, 255},
+            return Room{roomName(system), {0x1f, 0x66, 0xd1, 255}, {0x3a, 0x7a, 0xde, 255}, {0x15, 0x50, 0xad, 255},
                         {255, 255, 255, 255}};
         case System::GameGear:
-            return Room{roomName(system), {0x5a, 0x5f, 0x6e, 255}, {0x6b, 0x70, 0x80, 255}, {0x45, 0x49, 0x56, 255},
-                        {255, 255, 255, 255}};
+            return Room{roomName(system), {0x8c, 0x8e, 0x99, 255}, {0x9b, 0x9d, 0xa7, 255}, {0x72, 0x74, 0x7f, 255},
+                        {0x14, 0x15, 0x1a, 255}};
         case System::MegaDrive: break;
     }
-    return Room{roomName(System::MegaDrive), {0xc8, 0x3a, 0x3a, 255}, {0xd8, 0x4d, 0x4d, 255},
-                {0xa8, 0x2a, 0x2a, 255}, {255, 255, 255, 255}};
+    return Room{roomName(System::MegaDrive), {0x24, 0x24, 0x2c, 255}, {0x34, 0x34, 0x3e, 255},
+                {0x18, 0x18, 0x1e, 255}, {255, 255, 255, 255}};
 }
 
 static void run(const std::optional<LaunchArgs>& args, bool showFps, SDL_Window*& window) {
