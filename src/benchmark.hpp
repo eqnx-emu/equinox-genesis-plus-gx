@@ -8,8 +8,8 @@
 
 // Benchmark mode: with the marker file present when a game opens, the runner plays it
 // through every filter and intensity with vsync off and logs the frame times.
-inline constexpr const char* kBenchMarker = "sdmc:/equinox/emulators/snes/benchmark";
-inline constexpr const char* kBenchLog = "sdmc:/equinox/emulators/snes/benchmark.log";
+inline constexpr const char* kBenchMarker = "sdmc:/equinox/emulators/md/benchmark";
+inline constexpr const char* kBenchLog = "sdmc:/equinox/emulators/md/benchmark.log";
 inline constexpr double kBenchWarmupSec = 2.0, kBenchStepSec = 10.0, kFrameBudgetMs = 16.7;
 
 struct BenchStep {

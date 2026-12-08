@@ -4,13 +4,13 @@
 
 #include "doctest/doctest.h"
 
-TEST_CASE("snes9x_blargg is always off: NTSC is a shader now") {
-    CHECK(std::strcmp(coreOptionValue("snes9x_blargg"), "disabled") == 0);
+TEST_CASE("the core NTSC filter is always off: NTSC is a shader") {
+    CHECK(std::strcmp(coreOptionValue("genesis_plus_gx_blargg_ntsc_filter"), "disabled") == 0);
 }
 
 TEST_CASE("other core options are left to the core defaults") {
-    CHECK(coreOptionValue("snes9x_overclock_superfx") == nullptr);
-    CHECK(coreOptionValue("snes9x_blargg_extra") == nullptr);
+    CHECK(coreOptionValue("genesis_plus_gx_overclock") == nullptr);
+    CHECK(coreOptionValue("genesis_plus_gx_blargg_ntsc_filter_extra") == nullptr);
     CHECK(coreOptionValue("") == nullptr);
     CHECK(coreOptionValue(nullptr) == nullptr);
 }

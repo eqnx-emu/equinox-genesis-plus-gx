@@ -21,5 +21,5 @@ fi
 size="$(stat -c %s "$nro")"
 sha="$(sha256sum "$nro" | cut -d' ' -f1)"
 
-printf '{"id": "snes9x", "console": "snes", "version": "%s", "protocol": %s, "asset": "equinox-snes9x.nro", "size": %s, "sha256": "%s"}\n' \
+printf '{"id": "genesis-plus-gx", "console": "md", "consoles": ["md", "sms", "gg"], "version": "%s", "protocol": %s, "asset": "equinox-genesis-plus-gx.nro", "size": %s, "sha256": "%s"}\n' \
     "$version" "$protocol" "$size" "$sha"

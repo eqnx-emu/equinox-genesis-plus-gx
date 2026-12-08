@@ -203,8 +203,10 @@ void setKey(VideoPrefs& prefs, const std::string& key, const std::string* value)
     auto id = [&](auto&& table) {
         return value ? lookup(table, *value) : std::nullopt;
     };
-    if (key == "size") prefs.size = id(kSizes);
-    else if (key == "smooth") prefs.smooth = id(kSmooths);
+    if (key == "size") {
+        prefs.size = id(kSizes);
+        if (!kAspect87Enabled && prefs.size == Size::Aspect87) prefs.size.reset();
+    } else if (key == "smooth") prefs.smooth = id(kSmooths);
     else if (key == "filter") prefs.filter = id(kFilters);
     else if (key == "border") prefs.border = id(kBorders);
     else if (key == "intensity") prefs.intensity = id(kIntensities);

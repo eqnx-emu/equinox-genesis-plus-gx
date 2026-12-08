@@ -1,6 +1,6 @@
 # Local Switch build, same toolchain as Equinox (devkitpro/devkita64).
 #
-#   docker compose run --rm switch          # build/docker/equinox-snes9x.nro
+#   docker compose run --rm switch          # build/docker/equinox-genesis-plus-gx.nro
 #   docker compose run --rm switch-clean    # wipe the build cache
 #
 # Environment: JOBS (default: all cores), BUILD_TYPE (default: Release).

@@ -3,17 +3,17 @@
 #include "doctest/doctest.h"
 
 TEST_CASE("srm path uses zip name") {
-    CHECK(srmPath("/switch/equinox/saves/snes", "/roms/snes/Super Metroid (USA).zip") ==
-          "/switch/equinox/saves/snes/Super Metroid (USA).srm");
+    CHECK(srmPath("/switch/equinox/saves/md", "/roms/md/Streets of Rage 2 (USA).zip") ==
+          "/switch/equinox/saves/md/Streets of Rage 2 (USA).srm");
 }
 
 TEST_CASE("srm path tolerates trailing slash") {
-    CHECK(srmPath("/s/", "/r/a.sfc") == "/s/a.srm");
+    CHECK(srmPath("/s/", "/r/a.md") == "/s/a.srm");
 }
 
 TEST_CASE("stem keeps dots inside name") {
-    CHECK(romStem("/roms/Mr. Do!.sfc") == "Mr. Do!");
-    CHECK(romStem("C:\\roms\\Mr. Do!.sfc") == "Mr. Do!");
+    CHECK(romStem("/roms/Mr. Do!.sms") == "Mr. Do!");
+    CHECK(romStem("C:\\roms\\Mr. Do!.sms") == "Mr. Do!");
     CHECK(romStem("noext") == "noext");
 }
 

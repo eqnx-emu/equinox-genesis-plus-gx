@@ -34,6 +34,7 @@
 #include "rom.hpp"
 #include "speed.hpp"
 #include "strings.hpp"
+#include "system.hpp"
 #include "thumbnail.hpp"
 #include "video_art.hpp"
 #include "video_menu.hpp"
@@ -262,14 +263,14 @@ static Str romErrorText(RomError e) {
 }
 
 // The menu, savestates and the frame loop.
-static void gameLoop(const LaunchArgs& args, SDL_Window* window, bool docked, Video& video,
-                     Input& input, Audio& audio, Core& core, MenuView& view) {
+static void gameLoop(const LaunchArgs& args, const char* console, SDL_Window* window, bool docked,
+                     Video& video, Input& input, Audio& audio, Core& core, MenuView& view) {
     const std::string saveFile = srmPath(args.saves, args.rom);
     const std::string autoFile = autoStatePath(args.states, args.rom);
     const std::string title = args.title.empty() ? romStem(args.rom) : args.title;
     const Uint32 startedAt = SDL_GetTicks();
     DebugLog debug;
-    debug.open(kDebugMarker, kDebugDir, localTm(std::time(nullptr)), "snes9x", EQX_APP_VERSION, title);
+    debug.open(kDebugMarker, kDebugDir, localTm(std::time(nullptr)), "genesis-plus-gx", EQX_APP_VERSION, title);
     Menu menu;
     // The pause sheet's card of the current slot: when it was saved and its picture.
     Image stateThumb;
@@ -492,7 +493,7 @@ static void gameLoop(const LaunchArgs& args, SDL_Window* window, bool docked, Vi
         } else if (menu.isOpen()) {
             video.drawGame();
             PauseInfo info;
-            info.console = "Super Nintendo";
+            info.console = console;
             info.title = title;
             info.played = playedFor(g_lang, (SDL_GetTicks() - startedAt) / 1000);
             info.state = StateCard{
@@ -620,11 +621,26 @@ public:
     SramSession& operator=(const SramSession&) = delete;
 };
 
+// The pause menu's room per console: wall, letters, floor, ink.
+static Room roomFor(System system) {
+    switch (system) {
+        case System::MasterSystem:
+            return Room{roomName(system), {0x2f, 0x6f, 0xd6, 255}, {0x40, 0x80, 0xe2, 255}, {0x22, 0x56, 0xb3, 255},
+                        {255, 255, 255, 255}};
+        case System::GameGear:
+            return Room{roomName(system), {0x5a, 0x5f, 0x6e, 255}, {0x6b, 0x70, 0x80, 255}, {0x45, 0x49, 0x56, 255},
+                        {255, 255, 255, 255}};
+        case System::MegaDrive: break;
+    }
+    return Room{roomName(System::MegaDrive), {0xc8, 0x3a, 0x3a, 255}, {0xd8, 0x4d, 0x4d, 255},
+                {0xa8, 0x2a, 0x2a, 255}, {255, 255, 255, 255}};
+}
+
 static void run(const std::optional<LaunchArgs>& args, bool showFps, SDL_Window*& window) {
     const bool docked = isDocked();
     int screenW = 0, screenH = 0;
     screenSize(docked, screenW, screenH);
-    window = SDL_CreateWindow("Equinox SNES", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, screenW,
+    window = SDL_CreateWindow("Equinox Mega Drive", SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, screenW,
                               screenH, SDL_WINDOW_SHOWN);
     Video video;
     Input input;
@@ -636,9 +652,11 @@ static void run(const std::optional<LaunchArgs>& args, bool showFps, SDL_Window*
         return;
     }
     input.init();
-    constexpr Room kRoom{"SNES", {0x43, 0x50, 0xd6, 255}, {0x52, 0x5f, 0xe2, 255}, {0x32, 0x3d, 0xb3, 255},
-                         {255, 255, 255, 255}};
-    if (!view.init(video.renderer(), kRoom)) std::fprintf(stderr, "menu text unavailable\n");
+    // The room follows the console the game is for; Equinox names the ROM, so it is known
+    // before the file is read. In an archive the entry decides, so it is set again below.
+    const System system = args ? systemFor(args->rom) : System::MegaDrive;
+    if (!view.init(video.renderer(), roomFor(system))) std::fprintf(stderr, "menu text unavailable
+");
 
     if (!args) {
         showError(video, input, view, Str::OpenFromEquinox, false);
@@ -649,6 +667,12 @@ static void run(const std::optional<LaunchArgs>& args, bool showFps, SDL_Window*
             showError(video, input, view, romErrorText(*err), true);
         } else {
             const Rom& rom = std::get<Rom>(loaded);
+            const System gameSystem = rom.innerName.empty() ? system : systemFor(rom.innerName);
+            if (gameSystem != system) {
+                view.shutdown();
+                if (!view.init(video.renderer(), roomFor(gameSystem))) std::fprintf(stderr, "menu text unavailable
+");
+            }
             core.onVideo = [&](const void* px, unsigned w, unsigned h, size_t pitch) {
                 video.upload(px, w, h, pitch);
             };
@@ -677,7 +701,7 @@ static void run(const std::optional<LaunchArgs>& args, bool showFps, SDL_Window*
                     runBenchmark(*args, window, docked, video, audio, core, log);
                 } else {
                     SramSession session(core, srmPath(args->saves, args->rom));
-                    gameLoop(*args, window, docked, video, input, audio, core, view);
+                    gameLoop(*args, consoleName(gameSystem), window, docked, video, input, audio, core, view);
                 }
                 audio.shutdown();
                 core.unload();

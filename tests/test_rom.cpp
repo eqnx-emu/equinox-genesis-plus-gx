@@ -48,18 +48,18 @@ std::string writeZip(const std::string& name, const std::vector<std::pair<std::s
 
 }  // namespace
 
-TEST_CASE("loads plain sfc") {
-    auto path = writeBytes("plain.sfc", std::vector<uint8_t>(0x80000, 0x42));
+TEST_CASE("loads plain md") {
+    auto path = writeBytes("plain.md", std::vector<uint8_t>(0x80000, 0x42));
     auto r = loadRom(path);
     REQUIRE(std::holds_alternative<Rom>(r));
     CHECK(std::get<Rom>(r).data.size() == 0x80000);
 }
 
-TEST_CASE("loads first sfc inside zip") {
-    auto path = writeZip("pack.zip", {{"readme.txt", "hi"}, {"Game.sfc", std::string(1024, 'x')}});
+TEST_CASE("loads first rom inside zip") {
+    auto path = writeZip("pack.zip", {{"readme.txt", "hi"}, {"Game.sms", std::string(1024, 'x')}});
     auto r = loadRom(path);
     REQUIRE(std::holds_alternative<Rom>(r));
-    CHECK(std::get<Rom>(r).innerName == "Game.sfc");
+    CHECK(std::get<Rom>(r).innerName == "Game.sms");
     CHECK(std::get<Rom>(r).data.size() == 1024);
 }
 
@@ -71,9 +71,29 @@ TEST_CASE("zip without rom") {
 }
 
 TEST_CASE("missing file") {
-    auto r = loadRom((tempDir() / "nope.sfc").string());
+    auto r = loadRom((tempDir() / "nope.md").string());
     REQUIRE(std::holds_alternative<RomError>(r));
     CHECK(std::get<RomError>(r) == RomError::NotFound);
+}
+
+TEST_CASE("every runner extension loads") {
+    for (const char* name : {"a.md", "b.gen", "c.smd", "d.bin", "e.sms", "f.gg"}) {
+        CAPTURE(name);
+        CHECK(std::holds_alternative<Rom>(loadRom(writeBytes(name, std::vector<uint8_t>(0x4000, 1)))));
+    }
+}
+
+TEST_CASE("zip with a Game Gear rom") {
+    auto path = writeZip("gg.zip", {{"notes.nfo", "x"}, {"Sonic Chaos (USA, Europe).gg", std::string(2048, 'g')}});
+    auto r = loadRom(path);
+    REQUIRE(std::holds_alternative<Rom>(r));
+    CHECK(std::get<Rom>(r).innerName == "Sonic Chaos (USA, Europe).gg");
+}
+
+TEST_CASE("snes roms are not this runner's") {
+    auto r = loadRom(writeZip("snes.zip", {{"Game.sfc", std::string(1024, 's')}}));
+    REQUIRE(std::holds_alternative<RomError>(r));
+    CHECK(std::get<RomError>(r) == RomError::NoRomInZip);
 }
 
 TEST_CASE("unsupported extension") {
@@ -84,19 +104,19 @@ TEST_CASE("unsupported extension") {
 }
 
 TEST_CASE("uppercase extension") {
-    auto path = writeBytes("GAME.SFC", std::vector<uint8_t>(0x8000, 7));
+    auto path = writeBytes("GAME.GEN", std::vector<uint8_t>(0x8000, 7));
     CHECK(std::holds_alternative<Rom>(loadRom(path)));
 }
 
-TEST_CASE("smc and utf-8 path with spaces") {
-    auto path = writeBytes("Pokémon World (USA).smc", std::vector<uint8_t>(0x200 + 0x8000, 3));
+TEST_CASE("smd and utf-8 path with spaces") {
+    auto path = writeBytes("Pokémon World (USA).smd", std::vector<uint8_t>(0x200 + 0x8000, 3));
     auto r = loadRom(path);
     REQUIRE(std::holds_alternative<Rom>(r));
     CHECK(std::get<Rom>(r).data.size() == 0x200 + 0x8000);
 }
 
 TEST_CASE("too big plain file") {
-    auto path = writeBytes("huge.sfc", std::vector<uint8_t>(8 * 1024 * 1024 + 1, 0));
+    auto path = writeBytes("huge.bin", std::vector<uint8_t>(8 * 1024 * 1024 + 1, 0));
     auto r = loadRom(path);
     REQUIRE(std::holds_alternative<RomError>(r));
     CHECK(std::get<RomError>(r) == RomError::TooBig);
@@ -136,13 +156,13 @@ TEST_CASE("corrupt zip is unreadable") {
 }
 
 TEST_CASE("plain rom exactly 8 MiB loads") {
-    auto r = loadRom(sizedFile("max.sfc", 8u * 1024 * 1024));
+    auto r = loadRom(sizedFile("max.md", 8u * 1024 * 1024));
     REQUIRE(std::holds_alternative<Rom>(r));
     CHECK(std::get<Rom>(r).data.size() == 8u * 1024 * 1024);
 }
 
 TEST_CASE("huge plain rom is refused without reading it") {
-    auto r = loadRom(sizedFile("romset.smc", 64ull * 1024 * 1024));
+    auto r = loadRom(sizedFile("romset.gen", 64ull * 1024 * 1024));
     REQUIRE(std::holds_alternative<RomError>(r));
     CHECK(std::get<RomError>(r) == RomError::TooBig);
 }
@@ -151,7 +171,7 @@ TEST_CASE("loads the first rom inside a 7z") {
     auto r = loadRom(writeBytes("pack.7z", kSevenZipRom));
     REQUIRE(std::holds_alternative<Rom>(r));
     CHECK(std::get<Rom>(r).data == romFixture());
-    CHECK(std::get<Rom>(r).innerName == "Game.sfc");
+    CHECK(std::get<Rom>(r).innerName == "Game.md");
 }
 
 TEST_CASE("7z without a rom is reported as such") {

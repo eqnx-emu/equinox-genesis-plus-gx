@@ -1,21 +1,30 @@
-# equinox-snes9x
+# equinox-genesis-plus-gx
 
 A standalone Nintendo Switch homebrew (`.nro`) that runs the
-[Snes9x](https://github.com/libretro/snes9x) libretro core. It is launched by the
-Equinox app (a Moonlight fork) to play SNES games.
+[Genesis Plus GX](https://github.com/libretro/Genesis-Plus-GX) libretro core. It is
+launched by the Equinox app (a Moonlight fork) to play Mega Drive / Genesis, Master
+System and Game Gear games. One runner serves the three consoles: the core picks the
+hardware from the ROM's extension (`.sms` Master System, `.gg` Game Gear, `.md`,
+`.gen`, `.smd` and `.bin` Mega Drive), and the pause menu takes that console's name
+and room. Sega CD and 32X are not supported.
 
 ## License
 
-- Snes9x (`extern/snes9x/LICENSE`) is non-commercial. Its license grants
-  "permission to use, copy, modify and/or distribute Snes9x in both binary and
-  source form, for non-commercial purposes", and states that "Snes9x is freeware
-  for PERSONAL USE only". Commercial use includes "charging money for Snes9x or
-  software derived from Snes9x". The `.nro` links Snes9x statically, so the same
-  terms apply to it. That is why the runner is distributed separately from
-  Equinox and is not bundled with it.
+- Genesis Plus GX (`extern/genesis-plus-gx/LICENSE.txt`, Charles MacDonald and
+  Eke-Eke) is non-commercial. Redistribution of the code or derivative works is
+  allowed provided that redistributions "may not be sold, nor may they be used in a
+  commercial product or activity", that they reproduce its copyright notice and
+  conditions, and that modified redistributions "include the complete source code".
+  The core is a git submodule pinned to an unmodified upstream commit and this
+  repository is public, so the full source of every `.nro` is available. The `.nro`
+  links the core statically, so the same terms apply to it. That is why the runner
+  is distributed separately from Equinox and is not bundled with it. Parts of the
+  core carry their own licenses, listed in the same file: LGPL-2.1 (Nuked-OPN2,
+  Blargg's NTSC filter and Blip_Buffer; the public source also covers relinking),
+  BSD-style (Tremor, libchdr), CC0 (minimp3), public domain (LZMA SDK) and zlib.
 - The frontend (the code in `src/`, `tests/`, `docker/`, `tools/`): this repository
   is MIT (see `LICENSE`). The MIT terms cover only this code; the built `.nro`
-  as a whole is still bound by the Snes9x terms above.
+  as a whole is still bound by the Genesis Plus GX terms above.
 - `extern/miniz` is MIT (see `extern/miniz/LICENSE`).
 - `romfs/shaders/` holds shaders copied unchanged from libretro/glsl-shaders, each
   under its own author's license (GPL-2.0-or-later, MIT, Unlicense; two files carry
@@ -34,7 +43,7 @@ Switch `.nro` (needs Docker, uses the `devkitpro/devkita64` image):
 
     docker compose run --rm switch
 
-Output: `build/docker/equinox-snes9x.nro`. The first run also installs
+Output: `build/docker/equinox-genesis-plus-gx.nro`. The first run also installs
 `switch-sdl2` and `switch-sdl2_ttf` from devkitPro portlibs.
 
 Host unit tests:
@@ -45,7 +54,7 @@ Host unit tests:
 
 ## Protocol
 
-Equinox starts the runner by chain-loading `equinox-snes9x.nro` with this argument
+Equinox starts the runner by chain-loading its copy of the `.nro` with this argument
 line (protocol version 1):
 
     --protocol 1 --rom <path> --title <title> --saves <dir> --states <dir>
@@ -54,14 +63,14 @@ line (protocol version 1):
 | Argument     | Required | Meaning |
 |--------------|----------|---------|
 | `--protocol` | yes      | Must be `1`; any other version is rejected. |
-| `--rom`      | yes      | Path of the SNES ROM to run. |
+| `--rom`      | yes      | Path of the ROM to run (`.md`, `.gen`, `.smd`, `.bin`, `.sms`, `.gg`, or a `.zip`/`.7z` holding one). |
 | `--title`    | no       | Display name of the game. |
-| `--saves`    | no       | Directory for battery saves. |
+| `--saves`    | no       | Directory for battery saves (`<stem>.srm`, the cartridge's 64 KiB SRAM). Optional BIOS files (`bios_U.sms`, `bios.gg`, `bios_MD.bin`) are read from here too; no game needs them. |
 | `--states`   | no       | Directory for save states: four slots (`<stem>.state`, `<stem>.state2` to `<stem>.state4`) and the state kept on exit (`<stem>.state.auto`). Saving a slot also writes a small picture of the game beside it (`<stem>.state.png`), shown in the pause menu. |
 | `--return`   | yes      | Path of the Equinox `.nro` to reopen on exit. |
 | `--resume`   | no       | Opaque token. The runner never interprets it; Equinox decides what it holds (screen, filter, game) and gets it back unchanged. |
 | `--cover`    | no       | PNG of the game cover, used by the `cover` border. Without it, `cover` falls back to `equinox`. |
-| `--video`    | no       | Global video defaults file (`sdmc:/equinox/emulators/snes/video.json`, written by Equinox). Without it the runner uses the built-in defaults. |
+| `--video`    | no       | Global video defaults file (`sdmc:/equinox/emulators/<console>/video.json`, written by Equinox). Without it the runner uses the built-in defaults. |
 
 Without a valid line (opened from hbmenu) the runner shows "Abra este emulador pelo
 Equinox" for 4 seconds and exits without scheduling a return.
@@ -93,7 +102,7 @@ many frames in one refresh, it runs as many as fit, so the picture never stalls.
 ## Debug mode
 
 While `sdmc:/equinox/debug/enabled` exists (Equinox makes it when its debug mode is on), a game
-writes `sdmc:/equinox/debug/runner-<YYYYMMDD-HHMMSS>-snes9x.jsonl`, in the format of Equinox's debug
+writes `sdmc:/equinox/debug/runner-<YYYYMMDD-HHMMSS>-genesis-plus-gx.jsonl`, in the format of Equinox's debug
 mode: an `info` line (core, runner version, game title), an `r` line each second (game frames per
 second, average and worst time between refreshes, speed, audio buffers that ran empty and pushes
 that did not fit, CPU use of the thread that runs the core, battery) and `e` lines for events
@@ -104,8 +113,8 @@ that did not fit, CPU use of the thread that runs the core, battery) and `e` lin
 
 The pause menu has a "Vídeo" item. The global defaults come from the `--video` file;
 each game keeps its own overrides in `<saves>/<ROM stem>.video.json`, named after the
-ROM file name without its extension (`Chrono Trigger.sfc` gives
-`Chrono Trigger.video.json`), written by the runner with the options changed in that
+ROM file name without its extension (`Sonic the Hedgehog.md` gives
+`Sonic the Hedgehog.video.json`), written by the runner with the options changed in that
 game. An option changed back to the global default is dropped from the file; an option
 not touched in the game keeps its value even if the global default later matches it.
 The `tv` border only shows around `original`. Both files are JSON objects; unknown keys are ignored, and a missing
@@ -114,7 +123,7 @@ row).
 
 | Key      | Values |
 |----------|--------|
-| `size`   | `original` (default), `8:7`, `4:3`, `full` |
+| `size`   | `original` (default), `4:3`, `full` (`8:7`, the SNES shape, is not offered and reads as the default) |
 | `smooth` | `pixel` (default), `sharp`, `soft` |
 | `filter` | `none` (default), `scanlines`, `ntsc`, `zfast-crt`, `crt-easymode`, `crt-lottes`, `crt-hyllian`, `crt-geom` |
 | `intensity` | `medium` (default), `light`, `strong` |
@@ -134,19 +143,22 @@ console's GL cannot build is logged and the game shows without it.
 Every push to `main` runs the host tests, builds the `.nro` in the
 `devkitpro/devkita64` container and, when `VERSION_MAJOR/MINOR/ALTER` in
 `CMakeLists.txt` names a version with no release yet, publishes release
-`v<version>` with two assets: `equinox-snes9x.nro` and `manifest.json`.
-Bump the version to ship an update.
+`v<version>` with two assets: `equinox-genesis-plus-gx.nro` and `manifest.json`.
+Bump the version to ship an update. Pull requests run the same tests and build, and
+upload the `.nro` and manifest as a workflow artifact; they never publish.
 
 `manifest.json` is generated by `tools/manifest.sh <nro> <version>` (protocol
 read from `kProtocolVersion` in `src/args.hpp`):
 
-    {"id": "snes9x", "console": "snes", "version": "1.1.0", "protocol": 1,
-     "asset": "equinox-snes9x.nro", "size": 11382949, "sha256": "<hex>"}
+    {"id": "genesis-plus-gx", "console": "md", "consoles": ["md", "sms", "gg"],
+     "version": "1.0.0", "protocol": 1, "asset": "equinox-genesis-plus-gx.nro",
+     "size": 4000000, "sha256": "<hex>"}
 
 | Key        | Meaning |
 |------------|---------|
-| `id`       | Runner id, always `snes9x`. |
-| `console`  | Console this runner plays, `snes`. |
+| `id`       | Runner id, always `genesis-plus-gx`. |
+| `console`  | Main console this runner plays, `md` (older Equinox builds only read this key). |
+| `consoles` | Every console this runner plays: `md`, `sms`, `gg`. Equinox installs it for any of them. |
 | `version`  | Runner version, same as the release tag without the `v`. |
 | `protocol` | Launch protocol version the runner speaks (see Protocol). |
 | `asset`    | Name of the release asset to download. |
@@ -155,9 +167,9 @@ read from `kProtocolVersion` in `src/args.hpp`):
 
 ## Testing on a Switch with nxlink
 
-    nxlink -s -p equinox-snes9x.nro build/docker/equinox-snes9x.nro -- \
-        --protocol 1 --rom "sdmc:/equinox/roms/snes/Game Name.zip" --title "Game Name" \
-        --saves sdmc:/equinox/saves/snes --states sdmc:/equinox/states/snes \
+    nxlink -s -p equinox-genesis-plus-gx.nro build/docker/equinox-genesis-plus-gx.nro -- \
+        --protocol 1 --rom "sdmc:/equinox/roms/md/Game Name.zip" --title "Game Name" \
+        --saves sdmc:/equinox/saves/md --states sdmc:/equinox/states/md \
         --return sdmc:/switch/Equinox.nro --resume t --show-fps
 
 Under nxlink the runner sends stdout/stderr to the `-s` server. hbmenu's netloader

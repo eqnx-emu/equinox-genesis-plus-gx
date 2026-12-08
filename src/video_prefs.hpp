@@ -12,6 +12,9 @@ inline constexpr int kFilterCount = 8;
 enum class Intensity { Light, Medium, Strong };
 enum class Border { Equinox, Cover, Tv, Black };
 
+// 8:7 is the SNES picture; Mega Drive, Master System and Game Gear are not that shape.
+inline constexpr bool kAspect87Enabled = false;
+
 // What a JSON file says. An absent key follows the default beneath it.
 struct VideoPrefs {
     std::optional<Size> size;

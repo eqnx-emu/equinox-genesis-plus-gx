@@ -1,5 +1,7 @@
 #include "core.hpp"
 
+#include <algorithm>
+#include <cctype>
 #include <cstdarg>
 #include <cstdio>
 
@@ -13,11 +15,48 @@ std::string g_systemDir;
 bool g_rgb565 = false;
 bool g_optionsChanged = false;  // GET_VARIABLE_UPDATE reports it once
 
+// GET_GAME_INFO_EXT: Genesis Plus GX asks for a full path, but takes the ROM from memory
+// when the frontend answers this. The strings live until the next load.
+struct GameInfoExt {
+    std::string fullPath, dir, name, ext;
+    retro_game_info_ext info{};
+};
+GameInfoExt g_ext;
+
+// Fills g_ext for the ROM. file is the name the core sees: the archive entry for a .zip
+// or .7z, the ROM path otherwise.
+void fillGameInfoExt(const Rom& rom, const std::string& romPath) {
+    const std::string& file = rom.innerName.empty() ? romPath : rom.innerName;
+    const auto slash = romPath.find_last_of("/\\");
+    g_ext.dir = slash == std::string::npos ? std::string{} : romPath.substr(0, slash);
+    const auto fileSlash = file.find_last_of("/\\");
+    std::string base = fileSlash == std::string::npos ? file : file.substr(fileSlash + 1);
+    const auto dot = base.find_last_of('.');
+    g_ext.name = dot == std::string::npos ? base : base.substr(0, dot);
+    g_ext.ext = dot == std::string::npos ? std::string{} : base.substr(dot + 1);
+    std::transform(g_ext.ext.begin(), g_ext.ext.end(), g_ext.ext.begin(),
+                   [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    g_ext.fullPath = romPath;
+
+    g_ext.info = {};
+    g_ext.info.full_path = rom.innerName.empty() ? g_ext.fullPath.c_str() : nullptr;
+    g_ext.info.archive_path = rom.innerName.empty() ? nullptr : g_ext.fullPath.c_str();
+    g_ext.info.archive_file = rom.innerName.empty() ? nullptr : rom.innerName.c_str();
+    g_ext.info.dir = g_ext.dir.c_str();
+    g_ext.info.name = g_ext.name.c_str();
+    g_ext.info.ext = g_ext.ext.c_str();
+    g_ext.info.meta = nullptr;
+    g_ext.info.data = rom.data.data();
+    g_ext.info.size = rom.data.size();
+    g_ext.info.file_in_archive = !rom.innerName.empty();
+    g_ext.info.persistent_data = false;
+}
+
 void logCb(enum retro_log_level level, const char* fmt, ...) {
     if (level < RETRO_LOG_WARN) return;
     std::va_list ap;
     va_start(ap, fmt);
-    std::fprintf(stderr, "[snes9x] ");
+    std::fprintf(stderr, "[genesis-plus-gx] ");
     std::vfprintf(stderr, fmt, ap);
     va_end(ap);
 }
@@ -46,6 +85,9 @@ bool envCb(unsigned cmd, void* data) {
             var->value = coreOptionValue(var->key);
             return var->value != nullptr;
         }
+        case RETRO_ENVIRONMENT_GET_GAME_INFO_EXT:
+            *static_cast<const retro_game_info_ext**>(data) = &g_ext.info;
+            return true;
         case RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE:
             *static_cast<bool*>(data) = g_optionsChanged;
             g_optionsChanged = false;
@@ -121,6 +163,10 @@ bool Core::load(const Rom& rom, const std::string& systemDir, const std::string&
     retro_get_system_av_info(&av);
     if (av.timing.fps > 0) fps_ = av.timing.fps;
     if (av.timing.sample_rate > 0) sampleRate_ = av.timing.sample_rate;
+    // Before the first frame the core reports the whole SRAM (64 KiB) when the cart has
+    // one; once running it only counts up to the last changed byte. Keep the first size,
+    // so the .srm and the resume check never change size from one frame to the next.
+    saveRamSize_ = retro_get_memory_size(RETRO_MEMORY_SAVE_RAM);
     loaded_ = true;
     return true;
 }
@@ -143,7 +189,7 @@ void Core::unload() {
 
 std::span<uint8_t> Core::saveRam() {
     if (!loaded_) return {};
-    const size_t n = retro_get_memory_size(RETRO_MEMORY_SAVE_RAM);
+    const size_t n = saveRamSize_;
     void* p = retro_get_memory_data(RETRO_MEMORY_SAVE_RAM);
     if (!n || !p) return {};
     return {static_cast<uint8_t*>(p), n};

@@ -7,7 +7,9 @@
 #include "release_mask.hpp"
 
 // Players 1 and 2 (libretro ports 0 and 1) from the first two joysticks.
-// Switch buttons to SNES: A,B,X,Y,L,R as is; Plus=Start, Minus=Select;
+// Switch buttons go to the RetroPad as is, and the core maps them to the 6-button pad:
+// B=A, A=B, Y=C... per the RetroPad layout (Y=A, B=B, A=C, L=X, R=Z, X=Y); Plus=Start,
+// Minus=Mode;
 // D-pad and left stick are the directions.
 class Input {
 public:

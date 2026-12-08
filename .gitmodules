@@ -1,0 +1,3 @@
+[submodule "extern/genesis-plus-gx"]
+	path = extern/genesis-plus-gx
+	url = https://github.com/libretro/Genesis-Plus-GX

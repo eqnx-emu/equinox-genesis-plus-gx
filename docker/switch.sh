@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds equinox-snes9x.nro inside the devkitPro container.
+# Builds equinox-genesis-plus-gx.nro inside the devkitPro container.
 # The CMake build tree lives in a Docker volume (/build) because bind mounts on
 # Windows are slow; only the final files are copied back to the repo.
 set -euo pipefail
@@ -12,7 +12,7 @@ BUILD_TYPE="${BUILD_TYPE:-Release}"
 
 git config --global --add safe.directory '*'
 
-if [ ! -f "$SRC/extern/snes9x/libretro/Makefile" ]; then
+if [ ! -f "$SRC/extern/genesis-plus-gx/Makefile.libretro" ]; then
     echo "Submodules are missing. Run: git submodule update --init --recursive" >&2
     exit 1
 fi
@@ -22,15 +22,17 @@ for pkg in switch-sdl2 switch-sdl2_ttf switch-freetype switch-libpng switch-bzip
     dkp-pacman -Q "$pkg" >/dev/null 2>&1 || dkp-pacman -S --noconfirm "$pkg"
 done
 
-# Snes9x core as a static library: extern/snes9x/libretro/snes9x_libretro_libnx.a
-make -C "$SRC/extern/snes9x/libretro" platform=libnx -j"$JOBS"
+# Genesis Plus GX core as a static library:
+# extern/genesis-plus-gx/genesis_plus_gx_libretro_libnx.a
+make -C "$SRC/extern/genesis-plus-gx" -f Makefile.libretro platform=libnx -j"$JOBS"
+CORE_LIB="$SRC/extern/genesis-plus-gx/genesis_plus_gx_libretro_libnx.a"
 
 cmake -S "$SRC" -B "$BUILD" \
     -DCMAKE_TOOLCHAIN_FILE=/opt/devkitpro/cmake/Switch.cmake \
-    -DCMAKE_BUILD_TYPE="$BUILD_TYPE"
-cmake --build "$BUILD" --target equinox-snes9x_nro -j"$JOBS"
+    -DCMAKE_BUILD_TYPE="$BUILD_TYPE"     -DEQX_CORE_LIB="$CORE_LIB"
+cmake --build "$BUILD" --target equinox-genesis-plus-gx_nro -j"$JOBS"
 
 mkdir -p "$OUT"
-cp "$BUILD/equinox-snes9x.nro" "$OUT/equinox-snes9x.nro"
-cp "$BUILD/equinox-snes9x.elf" "$OUT/equinox-snes9x.elf"
-echo "Done: build/docker/equinox-snes9x.nro"
+cp "$BUILD/equinox-genesis-plus-gx.nro" "$OUT/equinox-genesis-plus-gx.nro"
+cp "$BUILD/equinox-genesis-plus-gx.elf" "$OUT/equinox-genesis-plus-gx.elf"
+echo "Done: build/docker/equinox-genesis-plus-gx.nro"

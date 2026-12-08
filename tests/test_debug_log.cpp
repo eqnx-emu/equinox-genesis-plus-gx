@@ -52,7 +52,7 @@ TEST_CASE("the file is named after the local time and the core") {
     tm.tm_hour = 9;
     tm.tm_min = 3;
     tm.tm_sec = 7;
-    CHECK(debugLogPath(kDebugDir, tm, "snes9x") == "sdmc:/equinox/debug/runner-20261205-090307-snes9x.jsonl");
+    CHECK(debugLogPath(kDebugDir, tm, "genesis-plus-gx") == "sdmc:/equinox/debug/runner-20261205-090307-genesis-plus-gx.jsonl");
 }
 
 TEST_CASE("a runner line: unknown values null, no audio counts when faster") {
@@ -64,20 +64,20 @@ TEST_CASE("a runner line: unknown values null, no audio counts when faster") {
     s.speed = 2;
     s.underruns = 1;
     s.overruns = 2;
-    CHECK(runnerLine(1700000000123, "snes9x", s) ==
-          "{\"t\":1700000000123,\"k\":\"r\",\"core\":\"snes9x\",\"game_fps\":120.0,\"frame_ms\":16.67,"
+    CHECK(runnerLine(1700000000123, "genesis-plus-gx", s) ==
+          "{\"t\":1700000000123,\"k\":\"r\",\"core\":\"genesis-plus-gx\",\"game_fps\":120.0,\"frame_ms\":16.67,"
           "\"frame_ms_max\":33.40,\"speed\":2,\"cpu\":null,\"bat_pct\":null}");
     s.cpu = 41.26;
     s.bat = 87;
-    CHECK(has(runnerLine(0, "snes9x", s), "\"cpu\":41.3,\"bat_pct\":87}"));
+    CHECK(has(runnerLine(0, "genesis-plus-gx", s), "\"cpu\":41.3,\"bat_pct\":87}"));
     s.speed = 1;
-    CHECK(has(runnerLine(0, "snes9x", s), "\"speed\":1,\"audio_underruns\":1,\"audio_overruns\":2,"));
+    CHECK(has(runnerLine(0, "genesis-plus-gx", s), "\"speed\":1,\"audio_underruns\":1,\"audio_overruns\":2,"));
 }
 
 TEST_CASE("without the marker nothing is written") {
-    const auto path = debugLogPath(u8(dir()), at(1), "snes9x");
+    const auto path = debugLogPath(u8(dir()), at(1), "genesis-plus-gx");
     DebugLog log;
-    CHECK_FALSE(log.open(u8(dir() / "missing").c_str(), u8(dir()), at(1), "snes9x", "1.0.0", "Game"));
+    CHECK_FALSE(log.open(u8(dir() / "missing").c_str(), u8(dir()), at(1), "genesis-plus-gx", "1.0.0", "Game"));
     CHECK_FALSE(log.on());
     log.event("menu_open");
     log.frame(2000, 1, 1, 0, 0);
@@ -86,10 +86,10 @@ TEST_CASE("without the marker nothing is written") {
 }
 
 TEST_CASE("one line per second with the average and worst refresh") {
-    const auto path = debugLogPath(u8(dir()), at(2), "snes9x");
+    const auto path = debugLogPath(u8(dir()), at(2), "genesis-plus-gx");
     {
         DebugLog log;
-        REQUIRE(log.open(marker().c_str(), u8(dir()), at(2), "snes9x", "1.6.0", "Chrono \"Trigger\""));
+        REQUIRE(log.open(marker().c_str(), u8(dir()), at(2), "genesis-plus-gx", "1.6.0", "Chrono \"Trigger\""));
         CHECK(log.on());
         for (int i = 0; i < 60; ++i) log.frame(16.0, 1, 1, 3, 0);
         log.frame(40.0, 0, 1, 3, 1);  // 960 ms + 40: the second ends here
@@ -98,7 +98,7 @@ TEST_CASE("one line per second with the average and worst refresh") {
     }
     const auto l = lines(path);
     REQUIRE(l.size() == 5);
-    CHECK(has(l[0], "\"k\":\"info\",\"core\":\"snes9x\",\"version\":\"1.6.0\",\"game\":\"Chrono \\\"Trigger\\\"\","
+    CHECK(has(l[0], "\"k\":\"info\",\"core\":\"genesis-plus-gx\",\"version\":\"1.6.0\",\"game\":\"Chrono \\\"Trigger\\\"\","
                     "\"debug_version\":1}"));
     CHECK(has(l[1], "\"k\":\"e\",\"ev\":\"runner_start\"}"));
     CHECK(has(l[2], "\"game_fps\":60.0,\"frame_ms\":16.39,\"frame_ms_max\":40.00,\"speed\":1,"
@@ -108,10 +108,10 @@ TEST_CASE("one line per second with the average and worst refresh") {
 }
 
 TEST_CASE("underruns are counted per second, and a speed change is an event") {
-    const auto path = debugLogPath(u8(dir()), at(3), "snes9x");
+    const auto path = debugLogPath(u8(dir()), at(3), "genesis-plus-gx");
     {
         DebugLog log;
-        REQUIRE(log.open(marker().c_str(), u8(dir()), at(3), "snes9x", "1.6.0", "Game"));
+        REQUIRE(log.open(marker().c_str(), u8(dir()), at(3), "genesis-plus-gx", "1.6.0", "Game"));
         log.frame(1000, 60, 1, 4, 0);
         log.frame(500, 30, 1, 6, 0);
         log.frame(500, 90, 3, 7, 0);
@@ -125,10 +125,10 @@ TEST_CASE("underruns are counted per second, and a speed change is an event") {
 }
 
 TEST_CASE("a counter that starts again counts from 0") {
-    const auto path = debugLogPath(u8(dir()), at(4), "snes9x");
+    const auto path = debugLogPath(u8(dir()), at(4), "genesis-plus-gx");
     {
         DebugLog log;
-        REQUIRE(log.open(marker().c_str(), u8(dir()), at(4), "snes9x", "1.6.0", "Game"));
+        REQUIRE(log.open(marker().c_str(), u8(dir()), at(4), "genesis-plus-gx", "1.6.0", "Game"));
         log.frame(1000, 60, 1, 5, 9);
         log.frame(1000, 60, 1, 2, 1);
     }

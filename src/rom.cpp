@@ -12,7 +12,7 @@
 namespace {
 
 constexpr size_t kMaxRomBytes = 8u * 1024 * 1024;
-// One compressed SNES ROM is at most ~6 MiB; anything bigger is a romset or not a ROM.
+// One compressed Mega Drive ROM is at most ~5 MiB; anything bigger is a romset or not a ROM.
 constexpr uint64_t kMaxZipBytes = 16u * 1024 * 1024;
 // A solid .7z must be unpacked up to the ROM, so this also bounds what a pack can ask for.
 constexpr uint64_t kMax7zBlockBytes = 32u * 1024 * 1024;
@@ -25,7 +25,9 @@ std::string extensionOf(const std::string& name) {
     return ext;
 }
 
-bool isRomExt(const std::string& ext) { return ext == ".sfc" || ext == ".smc"; }
+bool isRomExt(const std::string& ext) {
+    return ext == ".md" || ext == ".gen" || ext == ".smd" || ext == ".bin" || ext == ".sms" || ext == ".gg";
+}
 
 std::variant<Rom, RomError> loadFromZip(const std::vector<uint8_t>& zipData) {
     mz_zip_archive zip{};

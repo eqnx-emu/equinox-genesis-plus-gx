@@ -9,21 +9,22 @@
 
 #include "rom.hpp"
 
-// Thin wrapper over the statically linked libretro Snes9x core. Only one instance
+// Thin wrapper over the statically linked libretro Genesis Plus GX core. Only one instance
 // can be loaded at a time (libretro callbacks are plain C functions).
 class Core {
 public:
     ~Core();
 
-    // retro_init + retro_load_game, handing the ROM over as data. systemDir is the
-    // saves folder (Snes9x needs no BIOS). romPath only names the game to the core.
+    // retro_init + retro_load_game, handing the ROM over as data (GET_GAME_INFO_EXT).
+    // systemDir is the saves folder (the BIOS files are optional). romPath names the game
+    // to the core; with an archive, the entry name picks the system (.md, .sms, .gg).
     bool load(const Rom& rom, const std::string& systemDir, const std::string& romPath = {});
     void reset();     // retro_reset: the console's button; the save stays
     void runFrame();  // retro_run
     void unload();
 
-    double fps() const { return fps_; }                // ~60.0988
-    double sampleRate() const { return sampleRate_; }  // ~32040
+    double fps() const { return fps_; }                // ~59.92 NTSC, ~49.70 PAL
+    double sampleRate() const { return sampleRate_; }  // 44100
     std::span<uint8_t> saveRam();                      // empty when the game has none
     std::vector<uint8_t> serialize();
     bool unserialize(std::span<const uint8_t> state);
@@ -35,6 +36,7 @@ public:
 
 private:
     bool loaded_ = false;
-    double fps_ = 60.0988;
-    double sampleRate_ = 32040.0;
+    double fps_ = 59.92;
+    double sampleRate_ = 44100.0;
+    size_t saveRamSize_ = 0;
 };

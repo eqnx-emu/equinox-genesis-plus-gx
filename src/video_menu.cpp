@@ -24,7 +24,10 @@ void VideoMenu::moveCursor(int dir) {
 
 VideoAction VideoMenu::change(int dir) {
     switch (cursor_) {
-        case VideoRow::Size: s_.size = step(s_.size, dir, 4); return VideoAction::Changed;
+        case VideoRow::Size:
+            s_.size = step(s_.size, dir, 4);
+            if (s_.size == Size::Aspect87 && !kAspect87Enabled) s_.size = step(s_.size, dir, 4);
+            return VideoAction::Changed;
         case VideoRow::Smooth: s_.smooth = step(s_.smooth, dir, 3); return VideoAction::Changed;
         case VideoRow::Filter: s_.filter = step(s_.filter, dir, kFilterCount); return VideoAction::Changed;
         case VideoRow::Intensity: s_.intensity = step(s_.intensity, dir, 3); return VideoAction::Changed;

@@ -1,5 +1,5 @@
-# Builds the Switch NRO on every push to main and publishes it, with a
-# manifest.json, as a GitHub release named after the version in CMakeLists.txt.
+# Builds the Switch NRO on every push to main and every pull request. Pushes to
+# main also publish it, with a manifest.json, as a GitHub release named after the version in CMakeLists.txt.
 # Equinox reads the latest release, so bump VERSION_ALTER (or MINOR/MAJOR) to
 # ship an update; pushes that keep the same version are built and tested but do
 # not publish anything.
@@ -10,6 +10,7 @@ on:
   push:
     branches:
       - main
+  pull_request:
   workflow_dispatch:
 
 concurrency:
@@ -96,8 +97,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          cp build/docker/equinox-snes9x.nro dist/equinox-snes9x.nro
-          bash tools/manifest.sh dist/equinox-snes9x.nro "${VERSION}" > dist/manifest.json
+          cp build/docker/equinox-genesis-plus-gx.nro dist/equinox-genesis-plus-gx.nro
+          bash tools/manifest.sh dist/equinox-genesis-plus-gx.nro "${VERSION}" > dist/manifest.json
           cat dist/manifest.json
 
       - name: Upload
@@ -105,14 +106,14 @@ jobs:
         with:
           name: release
           path: |
-            dist/equinox-snes9x.nro
+            dist/equinox-genesis-plus-gx.nro
             dist/manifest.json
           if-no-files-found: error
 
   release:
     name: Publish release
     needs: [version, build]
-    if: needs.version.outputs.exists == 'false'
+    if: needs.version.outputs.exists == 'false' && github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -128,10 +129,10 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           set -euo pipefail
-          sha="$(sha256sum equinox-snes9x.nro | cut -d' ' -f1)"
-          gh release create "v${VERSION}" equinox-snes9x.nro manifest.json \
+          sha="$(sha256sum equinox-genesis-plus-gx.nro | cut -d' ' -f1)"
+          gh release create "v${VERSION}" equinox-genesis-plus-gx.nro manifest.json \
             --repo "${GITHUB_REPOSITORY}" \
             --target "${GITHUB_SHA}" \
-            --title "equinox-snes9x ${VERSION}" \
-            --notes "Switch build of ${GITHUB_SHA}. SHA256 of equinox-snes9x.nro: \`${sha}\`" \
+            --title "equinox-genesis-plus-gx ${VERSION}" \
+            --notes "Switch build of ${GITHUB_SHA}. SHA256 of equinox-genesis-plus-gx.nro: \`${sha}\`" \
             --latest

@@ -3,20 +3,20 @@
 #include "doctest/doctest.h"
 
 TEST_CASE("parses full launch line") {
-    const char* argv[] = {"sdmc:/equinox/emulators/snes/equinox-snes9x.nro",
-        "--protocol", "1", "--rom", "sdmc:/equinox/roms/snes/Super Metroid (USA).sfc",
-        "--title", "Super Metroid", "--saves", "sdmc:/equinox/saves/snes",
-        "--states", "sdmc:/equinox/states/snes",
-        "--return", "sdmc:/switch/Equinox.nro", "--resume", "snes:3"};
+    const char* argv[] = {"sdmc:/equinox/emulators/md/runner.bin",
+        "--protocol", "1", "--rom", "sdmc:/equinox/roms/md/Sonic the Hedgehog 2 (World).md",
+        "--title", "Sonic the Hedgehog 2", "--saves", "sdmc:/equinox/saves/md",
+        "--states", "sdmc:/equinox/states/md",
+        "--return", "sdmc:/switch/Equinox.nro", "--resume", "md:3"};
     auto a = parseArgs(15, argv);
     REQUIRE(a);
     CHECK(a->protocol == 1);
-    CHECK(a->rom == "sdmc:/equinox/roms/snes/Super Metroid (USA).sfc");
-    CHECK(a->title == "Super Metroid");
-    CHECK(a->saves == "sdmc:/equinox/saves/snes");
-    CHECK(a->states == "sdmc:/equinox/states/snes");
+    CHECK(a->rom == "sdmc:/equinox/roms/md/Sonic the Hedgehog 2 (World).md");
+    CHECK(a->title == "Sonic the Hedgehog 2");
+    CHECK(a->saves == "sdmc:/equinox/saves/md");
+    CHECK(a->states == "sdmc:/equinox/states/md");
     CHECK(a->returnPath == "sdmc:/switch/Equinox.nro");
-    CHECK(a->resumeToken == "snes:3");
+    CHECK(a->resumeToken == "md:3");
 }
 
 TEST_CASE("rejects other protocol versions") {
@@ -49,12 +49,12 @@ TEST_CASE("a trailing flag without a value is ignored") {
 }
 
 TEST_CASE("values split on spaces by the launcher are joined back") {
-    const char* argv[] = {"self", "--protocol", "1", "--rom", "sdmc:/equinox/roms/snes/Super",
+    const char* argv[] = {"self", "--protocol", "1", "--rom", "sdmc:/equinox/roms/md/Super",
         "Mario", "World.zip", "--title", "Super", "Mario", "World", "--return",
         "sdmc:/switch/Equinox.nro", "--resume", "t", "--show-fps"};
     auto a = parseArgs(16, argv);
     REQUIRE(a);
-    CHECK(a->rom == "sdmc:/equinox/roms/snes/Super Mario World.zip");
+    CHECK(a->rom == "sdmc:/equinox/roms/md/Super Mario World.zip");
     CHECK(a->title == "Super Mario World");
     CHECK(a->returnPath == "sdmc:/switch/Equinox.nro");
     CHECK(a->resumeToken == "t");
