@@ -656,8 +656,7 @@ static void run(const std::optional<LaunchArgs>& args, bool showFps, SDL_Window*
     // The room follows the console the game is for; Equinox names the ROM, so it is known
     // before the file is read. In an archive the entry decides, so it is set again below.
     const System system = args ? systemFor(args->rom) : System::MegaDrive;
-    if (!view.init(video.renderer(), roomFor(system))) std::fprintf(stderr, "menu text unavailable
-");
+    if (!view.init(video.renderer(), roomFor(system))) std::fprintf(stderr, "menu text unavailable\n");
 
     if (!args) {
         showError(video, input, view, Str::OpenFromEquinox, false);
@@ -671,8 +670,7 @@ static void run(const std::optional<LaunchArgs>& args, bool showFps, SDL_Window*
             const System gameSystem = rom.innerName.empty() ? system : systemFor(rom.innerName);
             if (gameSystem != system) {
                 view.shutdown();
-                if (!view.init(video.renderer(), roomFor(gameSystem))) std::fprintf(stderr, "menu text unavailable
-");
+                if (!view.init(video.renderer(), roomFor(gameSystem))) std::fprintf(stderr, "menu text unavailable\n");
             }
             core.onVideo = [&](const void* px, unsigned w, unsigned h, size_t pitch) {
                 video.upload(px, w, h, pitch);
